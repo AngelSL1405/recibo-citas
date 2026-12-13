@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Citas de Recibo de Materiales — Proyecto Bases de Datos (ESCOM-IPN)</title>
+  <style>
+    :root { --azul:#0b3c6f; --azul-claro:#1c5d99; --fondo:#f5f7fa; --texto:#1e293b; --borde:#dbe2ea; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fondo); color:var(--texto); line-height:1.6; }
+    header { background:linear-gradient(135deg, var(--azul), var(--azul-claro)); color:#fff; padding:42px 24px; }
+    .wrap { max-width:1000px; margin:0 auto; }
+    header h1 { margin:0 0 8px; font-size:2rem; }
+    header p { margin:0; max-width:720px; opacity:.92; }
+    .botones { margin-top:20px; display:flex; gap:12px; flex-wrap:wrap; }
+    .btn { display:inline-block; padding:10px 18px; border-radius:8px; text-decoration:none; font-weight:600; font-size:.95rem; }
+    .btn-prim { background:#fff; color:var(--azul); }
+    .btn-sec { background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.4); }
+    main { padding:28px 24px 48px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px; margin-bottom:24px; }
+    .card { background:#fff; border:1px solid var(--borde); border-radius:10px; padding:18px; }
+    .card h2 { margin:0 0 8px; font-size:1.1rem; color:var(--azul); }
+    .diagramas { display:grid; grid-template-columns:1fr; gap:18px; }
+    figure { margin:0; background:#fff; border:1px solid var(--borde); border-radius:10px; padding:14px; }
+    figure img { width:100%; height:auto; border-radius:6px; display:block; }
+    figcaption { margin-top:8px; font-size:.88rem; color:#475569; }
+    footer { text-align:center; padding:20px; font-size:.85rem; color:#64748b; border-top:1px solid var(--borde); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Sistema de Citas de Recibo de Materiales</h1>
+      <p>Proyecto de Bases de Datos (ESCOM-IPN, Plan 2020). Control de programación de entregas de proveedores en andenes de almacén, validación de disponibilidad y trazabilidad entre lo programado y lo recibido.</p>
+      <div class="botones">
+        <a class="btn btn-prim" href="https://github.com/AngelSL1405/recibo-citas" target="_blank" rel="noopener">Ver repositorio en GitHub</a>
+        <a class="btn btn-sec" href="#modelos">Ver diagramas (ER, EER, Relacional y Arquitectura)</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+      <div class="card">
+        <h2>El problema</h2>
+        <p>En almacenes que agendan entregas en hojas de cálculo planas se repiten datos de proveedores, se empalman horarios en el mismo andén y se pierde el rastro de rechazos y tiempos de descarga.</p>
+      </div>
+      <div class="card">
+        <h2>A quién le sirve</h2>
+        <p>A <strong>programadores de citas</strong> (agendan entregas por andén y ventana horaria) y a <strong>operadores de andén</strong> (registran llegada, descarga y cantidades recibidas o rechazadas).</p>
+      </div>
+      <div class="card">
+        <h2>Arquitectura y reglas</h2>
+        <p>Base relacional en <strong>PostgreSQL 16</strong> (12 tablas en FNBC, jerarquía disjunta y total en usuarios, permisos mínimos con rol <code>app_web</code>) conectada a un backend en <strong>Python / Flask</strong>.</p>
+      </div>
+    </div>
+
+    <section id="modelos" class="diagramas">
+      <figure>
+        <img src="img/modelo_er.png" alt="Modelo Entidad-Relación">
+        <figcaption><strong>1. Modelo Entidad-Relación (ER):</strong> entidades principales del dominio de recibo de materiales y sus cardinalidades.</figcaption>
+      </figure>
+      <figure>
+        <img src="img/modelo_eer.png" alt="Modelo Entidad-Relación Extendido">
+        <figcaption><strong>2. Modelo Entidad-Relación Extendido (EER):</strong> especialización disjunta y total de <code>USUARIO</code> en <code>PROGRAMADOR_CITA</code> y <code>OPERADOR_ANDEN</code>, y entidades débiles/dependientes.</figcaption>
+      </figure>
+      <figure>
+        <img src="img/modelo_relacional.png" alt="Modelo Relacional">
+        <figcaption><strong>3. Modelo Relacional:</strong> 12 tablas con llaves primarias, foráneas compuestas y restricciones de integridad.</figcaption>
+      </figure>
+      <figure>
+        <img src="img/arquitectura.png" alt="Diagrama de Arquitectura">
+        <figcaption><strong>4. Arquitectura de despliegue:</strong> acceso público desde Internet mediante túnel HTTPS hacia Flask y PostgreSQL 16 en Docker.</figcaption>
+      </figure>
+    </section>
+  </main>
+
+  <footer>
+    ESCOM — Instituto Politécnico Nacional · Unidad de Aprendizaje: Bases de Datos · Autor: AngelSL1405
+  </footer>
+</body>
+</html>

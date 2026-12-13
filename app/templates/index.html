@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Citas de recibo de materiales</title>
+  <style>
+    :root { --azul:#0b3c6f; --borde:#d5dbe3; --fondo:#f4f69; --fondo:#f4f6f9; --ok:#1b7a3d; --mal:#b3261e; --aviso:#8a5300; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, "Segoe UI", sans-serif; background:var(--fondo); color:#1c2430; }
+    header { background:var(--azul); color:#fff; padding:18px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    header h1 { margin:0; font-size:1.35rem; }
+    header p { margin:4px 0 0; opacity:.85; font-size:.92rem; }
+    .badge-salud { font-size:.8rem; padding:5px 10px; border-radius:999px; background:rgba(255,255,255,.16); }
+    main { max-width:1180px; margin:0 auto; padding:20px; display:grid; gap:20px; grid-template-columns:minmax(320px,430px) 1fr; }
+    @media (max-width:900px) { main { grid-template-columns:1fr; } }
+    section { background:#fff; border:1px solid var(--borde); border-radius:10px; padding:18px; }
+    h2 { margin:0 0 12px; font-size:1.1rem; color:var(--azul); }
+    label { display:block; font-size:.85rem; font-weight:600; margin:10px 0 4px; }
+    select, input { width:100%; padding:8px; border:1px solid var(--borde); border-radius:6px; font:inherit; }
+    .fila { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .linea { display:grid; grid-template-columns:1fr 110px 34px; gap:8px; margin-bottom:8px; align-items:center; }
+    button { font:inherit; border-radius:6px; border:0; padding:8px 12px; cursor:pointer; }
+    .primario { background:var(--azul); color:#fff; width:100%; margin-top:16px; font-weight:600; padding:10px 14px; }
+    .primario:disabled { opacity:.6; cursor:wait; }
+    .secundario { background:#e8eef6; color:var(--azul); }
+    .quitar { background:#f6e3e1; color:var(--mal); padding:6px 0; }
+    .btn-mini { font-size:.76rem; padding:4px 8px; border-radius:5px; margin-right:4px; }
+    .btn-ver { background:#e8eef6; color:var(--azul); }
+    .btn-anden { background:#fff3cd; color:var(--aviso); }
+    .btn-cancel { background:#fce8e6; color:var(--mal); }
+    .campo-error { color:var(--mal); font-size:.8rem; margin-top:3px; }
+    #mensaje { margin-top:14px; padding:10px 12px; border-radius:8px; display:none; font-size:.92rem; }
+    #mensaje.ok { display:block; background:#e6f4ea; color:var(--ok); border:1px solid #b7dcc2; }
+    #mensaje.mal { display:block; background:#fce8e6; color:var(--mal); border:1px solid #f1bdb8; }
+    code { background:#eef1f5; padding:2px 6px; border-radius:4px; font-size:.85rem; }
+    .barra-tabla { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
+    .barra-tabla select { width:auto; padding:6px 10px; font-size:.85rem; }
+    table { width:100%; border-collapse:collapse; font-size:.84rem; }
+    th, td { text-align:left; padding:7px 6px; border-bottom:1px solid var(--borde); vertical-align:middle; }
+    th { color:var(--azul); font-size:.76rem; text-transform:uppercase; letter-spacing:.03em; }
+    tr.nueva td { background:#fff8d6; }
+    .tabla-scroll { overflow-x:auto; }
+    .tag { display:inline-block; padding:2px 7px; border-radius:999px; font-size:.74rem; font-weight:600; }
+    .tag-PROGRAMADA { background:#e8eef6; color:var(--azul); }
+    .tag-EN_ANDEN { background:#fff3cd; color:var(--aviso); }
+    .tag-COMPLETADA { background:#e6f4ea; color:var(--ok); }
+    .tag-CANCELADA { background:#fce8e6; color:var(--mal); }
+    #detalle { margin-top:16px; padding:14px; border-radius:8px; background:#f8fafc; border:1px solid var(--borde); display:none; font-size:.88rem; }
+    #detalle h3 { margin:0 0 8px; font-size:.98rem; color:var(--azul); }
+    #detalle ul { margin:6px 0 10px 18px; padding:0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Citas de recibo de materiales</h1>
+      <p>Programa la entrega de un proveedor en un andén y gestiona su estado en PostgreSQL.</p>
+    </div>
+    <div class="badge-salud" id="estado-bd">BD: comprobando…</div>
+  </header>
+
+  <main>
+    <section>
+      <h2>Registrar cita</h2>
+      <form id="form-cita" novalidate>
+        <label for="id_proveedor">Proveedor</label>
+        <select id="id_proveedor" name="id_proveedor">
+          <option value="">Elige…</option>
+          {% for p in proveedores %}<option value="{{ p.id }}">{{ p.nombre }}</option>{% endfor %}
+        </select>
+        <div class="campo-error" data-error="id_proveedor"></div>
+
+        <label for="id_transportista">Transportista</label>
+        <select id="id_transportista" name="id_transportista">
+          <option value="">Elige…</option>
+          {% for t in transportistas %}<option value="{{ t.id }}">{{ t.nombre }}</option>{% endfor %}
+        </select>
+        <div class="campo-error" data-error="id_transportista"></div>
+
+        <div class="fila">
+          <div>
+            <label for="id_anden">Andén</label>
+            <select id="id_anden" name="id_anden">
+              <option value="">Elige…</option>
+              {% for a in andenes %}<option value="{{ a.id }}">{{ a.nombre }}</option>{% endfor %}
+            </select>
+            <div class="campo-error" data-error="id_anden"></div>
+          </div>
+          <div>
+            <label for="id_programador">Programa</label>
+            <select id="id_programador" name="id_programador">
+              <option value="">Elige…</option>
+              {% for u in programadores %}<option value="{{ u.id }}">{{ u.nombre }}</option>{% endfor %}
+            </select>
+            <div class="campo-error" data-error="id_programador"></div>
+          </div>
+        </div>
+
+        <label for="fecha_programada">Fecha</label>
+        <input type="date" id="fecha_programada" name="fecha_programada">
+        <div class="campo-error" data-error="fecha_programada"></div>
+
+        <div class="fila">
+          <div>
+            <label for="hora_inicio">Inicio</label>
+            <input type="time" id="hora_inicio" name="hora_inicio" value="09:00">
+            <div class="campo-error" data-error="hora_inicio"></div>
+          </div>
+          <div>
+            <label for="hora_fin">Fin</label>
+            <input type="time" id="hora_fin" name="hora_fin" value="10:00">
+            <div class="campo-error" data-error="hora_fin"></div>
+          </div>
+        </div>
+
+        <label>Materiales de la cita</label>
+        <div id="lineas"></div>
+        <div class="campo-error" data-error="materiales"></div>
+        <button type="button" class="secundario" id="agregar">+ Agregar material</button>
+
+        <button type="submit" class="primario" id="guardar">Guardar cita</button>
+      </form>
+      <div id="mensaje" role="status"></div>
+    </section>
+
+    <section>
+      <div class="barra-tabla">
+        <h2 style="margin:0;">Últimas citas en la base</h2>
+        <select id="filtro-estado" aria-label="Filtrar por estado">
+          <option value="">Todos los estados</option>
+          <option value="PROGRAMADA">PROGRAMADA</option>
+          <option value="EN_ANDEN">EN_ANDEN</option>
+          <option value="COMPLETADA">COMPLETADA</option>
+          <option value="CANCELADA">CANCELADA</option>
+        </select>
+      </div>
+      <div class="tabla-scroll">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Fecha</th><th>Horario</th><th>Proveedor</th><th>Andén</th><th>Estado</th><th>Acciones</th></tr>
+          </thead>
+          <tbody id="tabla"></tbody>
+        </table>
+      </div>
+      <div id="detalle"></div>
+    </section>
+  </main>
+
+  <template id="plantilla-linea">
+    <div class="linea">
+      <select class="material">
+        <option value="">Material…</option>
+        {% for m in materiales %}<option value="{{ m.id }}">{{ m.sku }} · {{ m.descripcion }} ({{ m.unidad_medida }})</option>{% endfor %}
+      </select>
+      <input class="cantidad" type="number" min="0.01" step="0.01" placeholder="Cantidad">
+      <button type="button" class="quitar" title="Quitar">×</button>
+    </div>
+  </template>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const lineas = $("#lineas");
+
+    function agregarLinea() {
+      lineas.appendChild($("#plantilla-linea").content.cloneNode(true));
+    }
+    lineas.addEventListener("click", (e) => {
+      if (e.target.classList.contains("quitar") && lineas.children.length > 1) {
+        e.target.closest(".linea").remove();
+      }
+    });
+    $("#agregar").addEventListener("click", agregarLinea);
+    agregarLinea();
+
+    const manana = new Date(Date.now() + 86400000);
+    $("#fecha_programada").value = manana.toISOString().slice(0, 10);
+
+    async function revisarSalud() {
+      try {
+        const r = await fetch("/salud");
+        const d = await r.json();
+        $("#estado-bd").textContent = d.base_de_datos === "ok" ? "BD: conectada (PostgreSQL)" : "BD: sin conexión";
+      } catch {
+        $("#estado-bd").textContent = "BD: sin respuesta";
+      }
+    }
+
+    function limpiarErrores() {
+      document.querySelectorAll("[data-error]").forEach((d) => (d.textContent = ""));
+      const m = $("#mensaje"); m.className = ""; m.textContent = "";
+    }
+    function mostrarMensaje(tipo, texto, codigo) {
+      const m = $("#mensaje");
+      m.className = tipo; m.textContent = texto;
+      if (codigo) {
+        m.appendChild(document.createElement("br"));
+        m.appendChild(document.createTextNode("Compruébalo en la base: "));
+        const c = document.createElement("code"); c.textContent = codigo; m.appendChild(c);
+      }
+    }
+
+    function celda(texto) { const td = document.createElement("td"); td.textContent = texto; return td; }
+
+    async function verDetalle(idCita) {
+      const r = await fetch("/api/citas/" + idCita);
+      if (!r.ok) return;
+      const c = await r.json();
+      const box = $("#detalle");
+      const lista = c.materiales.map((m) =>
+        `<li><strong>${m.sku}</strong> — ${m.descripcion}: ${m.cantidad_programada} ${m.unidad_medida}</li>`
+      ).join("");
+      box.innerHTML = `
+        <h3>Detalle de cita #${c.id_cita} (${c.estado})</h3>
+        <div><strong>Proveedor:</strong> ${c.proveedor} | <strong>Transportista:</strong> ${c.transportista}</div>
+        <div><strong>Andén:</strong> ${c.anden} | <strong>Programó:</strong> ${c.programador} | <strong>Horario:</strong> ${c.fecha_programada} (${c.hora_inicio}–${c.hora_fin})</div>
+        <ul>${lista}</ul>
+        <div>Verificación SQL: <code>SELECT * FROM cita WHERE id_cita = ${c.id_cita};</code></div>
+      `;
+      box.style.display = "block";
+    }
+
+    async function cambiarEstado(idCita, nuevoEstado) {
+      const r = await fetch(`/api/citas/${idCita}/estado`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ estado: nuevoEstado }),
+      });
+      if (r.ok) {
+        mostrarMensaje("ok", `Cita #${idCita} actualizada a ${nuevoEstado}.`,
+          `SELECT id_cita, estado FROM cita WHERE id_cita = ${idCita};`);
+        cargarTabla(idCita);
+        verDetalle(idCita);
+      } else {
+        const d = await r.json();
+        mostrarMensaje("mal", d.error || "No se pudo actualizar el estado.");
+      }
+    }
+
+    async function cargarTabla(resaltarId) {
+      const est = $("#filtro-estado").value;
+      const url = est ? `/api/citas?estado=${encodeURIComponent(est)}` : "/api/citas";
+      const r = await fetch(url);
+      const { citas } = await r.json();
+      const cuerpo = $("#tabla"); cuerpo.replaceChildren();
+      for (const c of citas) {
+        const tr = document.createElement("tr");
+        if (c.id_cita === resaltarId) tr.className = "nueva";
+        [c.id_cita, c.fecha_programada, c.hora_inicio + "–" + c.hora_fin, c.proveedor, c.anden]
+          .forEach((v) => tr.appendChild(celda(v)));
+
+        const tdEst = document.createElement("td");
+        tdEst.innerHTML = `<span class="tag tag-${c.estado}">${c.estado}</span>`;
+        tr.appendChild(tdEst);
+
+        const tdAcc = document.createElement("td");
+        const bVer = document.createElement("button");
+        bVer.type = "button"; bVer.className = "btn-mini btn-ver"; bVer.textContent = "Ver";
+        bVer.onclick = () => verDetalle(c.id_cita);
+        tdAcc.appendChild(bVer);
+
+        if (c.estado === "PROGRAMADA") {
+          const bAnd = document.createElement("button");
+          bAnd.type = "button"; bAnd.className = "btn-mini btn-anden"; bAnd.textContent = "En andén";
+          bAnd.onclick = () => cambiarEstado(c.id_cita, "EN_ANDEN");
+          tdAcc.appendChild(bAnd);
+
+          const bCan = document.createElement("button");
+          bCan.type = "button"; bCan.className = "btn-mini btn-cancel"; bCan.textContent = "Cancelar";
+          bCan.onclick = () => cambiarEstado(c.id_cita, "CANCELADA");
+          tdAcc.appendChild(bCan);
+        }
+        tr.appendChild(tdAcc);
+        cuerpo.appendChild(tr);
+      }
+    }
+
+    $("#filtro-estado").addEventListener("change", () => cargarTabla());
+
+    $("#form-cita").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      limpiarErrores();
+      const f = new FormData(e.target);
+      const cuerpo = Object.fromEntries(f.entries());
+      cuerpo.materiales = [...lineas.querySelectorAll(".linea")].map((l) => ({
+        id_material: l.querySelector(".material").value,
+        cantidad_programada: l.querySelector(".cantidad").value,
+      }));
+
+      const boton = $("#guardar"); boton.disabled = true;
+      try {
+        const r = await fetch("/api/citas", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(cuerpo),
+        });
+        const datos = await r.json();
+        if (r.status === 201) {
+          mostrarMensaje("ok", "Cita #" + datos.id_cita + " guardada.",
+            "SELECT * FROM cita WHERE id_cita = " + datos.id_cita + ";");
+          cargarTabla(datos.id_cita);
+          verDetalle(datos.id_cita);
+        } else if (datos.errores) {
+          for (const [campo, msg] of Object.entries(datos.errores)) {
+            const destino = document.querySelector('[data-error="' + campo + '"]');
+            if (destino) destino.textContent = msg;
+          }
+          mostrarMensaje("mal", "Revisa los campos marcados.");
+        } else {
+          mostrarMensaje("mal", datos.error || "No se pudo guardar.");
+        }
+      } catch (err) {
+        mostrarMensaje("mal", "No se pudo contactar al servidor.");
+      } finally {
+        boton.disabled = false;
+      }
+    });
+
+    revisarSalud();
+    cargarTabla();
+  </script>
+</body>
+</html>
