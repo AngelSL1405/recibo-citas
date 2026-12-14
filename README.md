@@ -1,6 +1,6 @@
 # Citas de recibo de materiales
 
-Proyecto propio de Bases de Datos (ESCOM-IPN). Sistema para programar las citas en las que los
+Proyecto propio de Bases de Datos. Sistema para programar las citas en las que los
 proveedores entregan material a un almacén, y registrar lo que realmente pasó en cada recepción
 (llegada, espera, descarga, cantidades rechazadas). Los datos son ficticios.
 
