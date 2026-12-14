@@ -92,25 +92,3 @@ de ser solo una propuesta y pasa a tener una medición propia. Para dejar el war
 
 ---
 
-## 4. Guion de 2 minutos
-
-> El artículo parte de un problema: los datos abiertos de consumo de agua de la Ciudad de México existen, pero son difíciles
-> de consultar. Los autores los consolidan con un proceso ETL en un almacén de datos en PostgreSQL con esquema en estrella,
-> 70,886 registros de tres bimestres de 2019, y lo republican como grafo de conocimiento. En esta versión lo extienden a 63
-> municipios de la zona metropolitana.
->
-> Su resultado principal es una advertencia: lo que se factura no es lo que se consume. Entre la población del censo, el
-> volumen facturado equivale a 47 litros por habitante al día, el 38 % de lo que reporta otro estudio para el mismo año. Y el
-> ranking cambia: Cuauhtémoc lidera en total, pero por habitante lidera Benito Juárez. También muestran que su detector de
-> consumo atípico casi no ve las caídas: encuentra el 82 % de los picos y solo el 2 % de las caídas.
->
-> Frente a la versión anterior agregan qué significa realmente el dato, la comparación por habitante, el análisis del
-> detector y la extensión metropolitana.
->
-> Mi primera mejora es para el detector. Usa media y desviación estándar, que se distorsionan con datos sesgados, y se probó
-> solo con datos sintéticos log-normales. Propongo un puntaje robusto con mediana y MAD, y repetir la prueba con otros tipos
-> de datos. Funciona si detecta más caídas sin perder picos y si el orden entre métodos se mantiene.
->
-> La segunda es de rendimiento: la consulta por colonia y bimestre tarda 101 milisegundos porque recorre las 70,886 filas.
-> Propongo precalcularla con una vista materializada. Lo compruebo viendo que devuelve las mismas filas y comparando
-> tiempos con EXPLAIN ANALYZE.
