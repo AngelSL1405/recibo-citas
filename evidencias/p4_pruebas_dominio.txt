@@ -1,0 +1,35 @@
+--- CASO 1: NOT NULL en proveedor.nombre ---
+--- CASO 2: DEFAULT en proveedor.activo y cita.estado ---
+BEGIN
+     rfc      | activo 
+--------------+--------
+ ZZZ010101AA2 | t
+(1 row)
+
+INSERT 0 1
+ROLLBACK
+--- CASO 3: UNIQUE simple en proveedor.rfc (duplicado) ---
+--- CASO 4: UNIQUE compuesta en cita (id_anden, fecha_programada, hora_inicio) ---
+--- CASO 5: CHECK de rango (dom_cantidad_pos) en cita_material ---
+--- CASO 6: CHECK de formato (dom_correo) en usuario ---
+--- CASO 7: CHECK de formato (dom_rfc_mx) en proveedor ---
+--- CASO 8: ENUM unidad_medida_enum en material (valor fuera de lista) ---
+--- CASO 9: CHECK entre columnas en cita (hora_fin <= hora_inicio) ---
+--- CASO 10: CHECK entre columnas en recepcion (fin_descarga <= inicio_descarga) ---
+
+ERROR:  null value in column "nombre" of relation "proveedor" violates not-null constraint
+DETAIL:  Failing row contains (441, ZZZ010101AA1, null, ok@test.mx, t).
+ERROR:  duplicate key value violates unique constraint "uq_proveedor_rfc"
+DETAIL:  Key (rfc)=(AAB020202A1D) already exists.
+ERROR:  duplicate key value violates unique constraint "uq_cita_anden_horario"
+DETAIL:  Key (id_anden, fecha_programada, hora_inicio)=(1, 2026-06-01, 07:00:00) already exists.
+ERROR:  value for domain dom_cantidad_pos violates check constraint "dom_cantidad_pos_check"
+ERROR:  value for domain dom_correo violates check constraint "dom_correo_check"
+ERROR:  value for domain dom_rfc_mx violates check constraint "dom_rfc_mx_check"
+ERROR:  invalid input value for enum unidad_medida_enum: "TONELADA"
+LINE 2: VALUES ('MAT-9999', 'Unidad invalida', 'TONELADA', 1);
+                                               ^
+ERROR:  new row for relation "cita" violates check constraint "ck_cita_horario"
+DETAIL:  Failing row contains (1202, 1, 1, 1, 1, 2027-01-10, 14:00:00, 13:00:00, PROGRAMADA, 2026-12-16 05:58:33.54599+00, NORMAL, f).
+ERROR:  new row for relation "recepcion" violates check constraint "ck_recepcion_tiempos"
+DETAIL:  Failing row contains (450, 121, 2026-06-10 09:00:00+00, 2026-06-10 09:30:00+00, 2026-06-10 09:15:00+00).

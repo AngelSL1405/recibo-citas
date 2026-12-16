@@ -1,0 +1,25 @@
+=== 1. Claves foráneas declaradas actualmente en data_warehouse ===
+               conname                |         tabla         |      referencia      
+--------------------------------------+-----------------------+----------------------
+ fact_consumo_agua_id_indice_des_fkey | fact_consumo_agua     | dim_indice_des
+ fact_consumo_agua_id_tiempo_fkey     | fact_consumo_agua     | dim_tiempo
+ fact_consumo_agua_id_ubicacion_fkey  | fact_consumo_agua     | dim_ubicacion
+ fact_clima_id_tiempo_fkey            | fact_clima            | dim_tiempo
+ fk_anomalia_modelo                   | fact_anomalia_consumo | dim_modelo_deteccion
+ fk_anomalia_ubicacion                | fact_anomalia_consumo | dim_ubicacion
+(6 rows)
+
+=== 2. Búsqueda de hechos huérfanos en fact_consumo_agua (debe dar 0) ===
+ huerfanos_ubicacion | huerfanos_tiempo | huerfanos_indice 
+---------------------+------------------+------------------
+                   0 |                0 |                0
+(1 row)
+
+=== 3. Validación explícita de FKs sobre copia temporal ===
+BEGIN
+CREATE TABLE
+INSERT 0 70886
+ROLLBACK
+
+ERROR:  constraints on temporary tables may reference only temporary tables
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
