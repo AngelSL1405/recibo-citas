@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-recibo_demo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-demo_password_only}
+      POSTGRES_DB: postgres
+    volumes:
+      - pgdata_p912:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-recibo_demo} -d postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  runner:
+    image: postgres:16-alpine
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGUSER: ${POSTGRES_USER:-recibo_demo}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-demo_password_only}
+      PGDATABASE: ${POSTGRES_DB:-recibo_citas_p912}
+    volumes:
+      - .:/work
+    command: ["sh", "/work/runner/run_all.sh"]
+
+volumes:
+  pgdata_p912:

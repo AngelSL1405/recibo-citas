@@ -1,0 +1,15 @@
+-- =====================================================================
+-- Práctica 9-12 - Ejercicio 3.2: Nota sobre universidad_avanzada (Práctica 5.1)
+-- =====================================================================
+-- Nota transparente: El alumno no cuenta con el PDF ni el archivo SQL de la
+-- Práctica 5.1 (universidad_avanzada) en su archivo local.
+-- A continuación se documentan los patrones tie-safe (resistentes a empates)
+-- exigidos por la rúbrica, listos para ejecutarse sobre universidad_avanzada:
+--
+-- 1) Patrón tie-safe para preguntas de "el más / la más" (en lugar de LIMIT 1):
+--    WITH conteo AS (
+--        SELECT entidad_id, COUNT(*) AS total FROM tabla GROUP BY entidad_id
+--    )
+--    SELECT * FROM conteo WHERE total = (SELECT MAX(total) FROM conteo);
+--
+-- 2) Pregunta 36: utilizar grupos.inscritos como cifra oficial de control escolar.
