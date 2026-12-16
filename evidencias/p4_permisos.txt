@@ -1,0 +1,64 @@
+--- usr_app_web PERMITIDA ---
+SQL: SELECT COUNT(*) AS citas_visibles FROM cita;
+STDOUT:
+citas_visibles 
+----------------
+            600
+(1 row)
+STDERR:
+
+
+--- usr_app_web DENEGADA (DDL) ---
+SQL: CREATE TABLE no_permitida (id int);
+STDOUT:
+
+STDERR:
+ERROR:  permission denied for schema public
+LINE 1: CREATE TABLE no_permitida (id int);
+                     ^
+
+--- usr_analista PERMITIDA ---
+SQL: SELECT COUNT(*) AS proveedores_visibles FROM proveedor;
+STDOUT:
+proveedores_visibles 
+----------------------
+                  220
+(1 row)
+STDERR:
+
+
+--- usr_analista DENEGADA (DELETE) ---
+SQL: DELETE FROM proveedor WHERE id_proveedor = 1;
+STDOUT:
+
+STDERR:
+ERROR:  permission denied for table proveedor
+
+--- usr_admin_bd PERMITIDA (DDL) ---
+SQL: CREATE TABLE tmp_admin_ok (id int); DROP TABLE tmp_admin_ok;
+STDOUT:
+CREATE TABLE
+DROP TABLE
+STDERR:
+
+
+--- REVOKE DELETE a rol_app_web ---
+SQL: REVOKE DELETE ON proveedor FROM rol_app_web;
+STDOUT:
+REVOKE
+STDERR:
+
+
+--- usr_app_web tras REVOKE ---
+SQL: DELETE FROM proveedor WHERE id_proveedor = -1;
+STDOUT:
+
+STDERR:
+ERROR:  permission denied for table proveedor
+
+--- Restaurar DELETE a rol_app_web ---
+SQL: GRANT DELETE ON proveedor TO rol_app_web;
+STDOUT:
+GRANT
+STDERR:
+

@@ -1,0 +1,74 @@
+=== 1. PRUEBA ON DELETE CASCADE (cita -> cita_material, recepcion, recepcion_material) ===
+BEGIN
+ citas_antes | cita_mat_antes | rec_antes | rec_mat_antes 
+-------------+----------------+-----------+---------------
+           1 |              2 |         1 |             2
+(1 row)
+
+DELETE 1
+ citas_despues | cita_mat_despues | rec_despues | rec_mat_despues 
+---------------+------------------+-------------+-----------------
+             0 |                0 |           0 |               0
+(1 row)
+
+ROLLBACK
+=== 2. PRUEBA ON DELETE RESTRICT (proveedor con citas) ===
+=== 3. PRUEBA ON DELETE SET NULL (anden -> operador_anden.id_anden_base) ===
+BEGIN
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+ id_usuario | anden_antes 
+------------+-------------
+        482 |          41
+(1 row)
+
+DELETE 1
+ id_usuario | anden_despues 
+------------+---------------
+        482 |              
+(1 row)
+
+ROLLBACK
+=== 4. PRUEBA ON UPDATE CASCADE (categoria_material -> material) ===
+BEGIN
+ mat_cat1_antes 
+----------------
+             25
+(1 row)
+
+UPDATE 1
+ mat_cat999_despues 
+--------------------
+                 25
+(1 row)
+
+ROLLBACK
+=== 5. INSERT CON CLAVE FORÁNEA INEXISTENTE ===
+=== 6. ORDEN DE CARGA: HIJA ANTES QUE PADRE ===
+
+ERROR:  update or delete on table "proveedor" violates foreign key constraint "fk_cita_proveedor" on table "cita"
+DETAIL:  Key (id_proveedor)=(1) is still referenced from table "cita".
+ERROR:  insert or update on table "material" violates foreign key constraint "fk_material_categoria"
+DETAIL:  Key (id_categoria)=(99999) is not present in table "categoria_material".
+ERROR:  insert or update on table "cita" violates foreign key constraint "fk_cita_proveedor"
+DETAIL:  Key (id_proveedor)=(99999) is not present in table "proveedor".
+
+=== VERIFICACIÓN DE HUÉRFANOS ===
+=== 1. Claves foráneas huérfanas en recibo_citas (debe dar 0 filas) ===
+ relacion | id_huerfano 
+----------+-------------
+(0 rows)
+
+=== 2. Duplicados en columnas únicas (debe dar 0 filas) ===
+ columna | valor | count 
+---------+-------+-------
+(0 rows)
+
+=== 3. Nulos en columnas obligatorias (debe dar 0) ===
+ total_nulos_invalidos 
+-----------------------
+                     0
+(1 row)
+
+

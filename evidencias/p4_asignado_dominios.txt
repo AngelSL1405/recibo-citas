@@ -1,0 +1,16 @@
+BEGIN
+CREATE TABLE
+INSERT 0 70886
+=== Conteo en copia de fact_consumo_agua ===
+ filas_copia 
+-------------
+       70886
+(1 row)
+
+ALTER TABLE
+ALTER TABLE
+=== Las 3 restricciones de dominio se aplicaron sobre los 70,886 registros reales ===
+ROLLBACK
+
+ERROR:  check constraint "ck_consumo_suma_coherente" of relation "fact_consumo_agua_copia" is violated by some row
+ERROR:  current transaction is aborted, commands ignored until end of transaction block

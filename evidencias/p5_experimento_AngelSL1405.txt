@@ -1,0 +1,32 @@
+BEGIN
+CREATE SCHEMA
+SET
+SELECT 220
+ALTER TABLE
+SELECT 600
+ALTER TABLE
+SELECT 1200
+ALTER TABLE
+SELECT 420
+ALTER TABLE
+SELECT 840
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+=== Conteos ANTES de borrar proveedor id=1 con CASCADE ===
+ proveedores | citas | cita_material | recepciones | recepcion_material 
+-------------+-------+---------------+-------------+--------------------
+         220 |   600 |          1200 |         420 |                840
+(1 row)
+
+DELETE 1
+=== Conteos DESPUÉS de borrar proveedor id=1 con CASCADE ===
+ proveedores | citas | cita_material | recepciones | recepcion_material 
+-------------+-------+---------------+-------------+--------------------
+         219 |   597 |          1194 |         418 |                836
+(1 row)
+
+ROLLBACK
+

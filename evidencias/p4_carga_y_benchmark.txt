@@ -1,0 +1,46 @@
+=== PRIMERA EJECUCIÓN (con benchmark COPY vs INSERT) ===
+=== Resumen de carga (practica45 como usr_app_web) en 204.6 ms ===
+Tabla                    Antes  Insertados   Total  Rechazados pre-val
+----------------------------------------------------------------------
+proveedor                    0         220     220                   2
+transportista                0         220     220                   0
+anden                        0          20      20                   0
+categoria_material           0          10      10                   0
+material                     0         250     250                   0
+usuario                      0         240     240                   0
+programador_cita             0         120     120                   0
+operador_anden               0         120     120                   0
+cita                         0         600     600                   0
+cita_material                0        1200    1200                   0
+recepcion                    0         420     420                   0
+recepcion_material           0         840     840                   0
+
+Registros rechazados en pre-validación (limpiados antes de cargar):
+  - RFC='RFC_CORTO', correo='malcorreo' -> Violación de dom_rfc_mx y dom_correo
+  - RFC='AAA010101AA1', correo='sin-arroba.mx' -> Violación de dom_correo
+
+=== Benchmark 1,200 filas: COPY vs INSERT fila por fila ===
+  COPY FROM STDIN : 136.6 ms
+  INSERT 1-a-1    : 251.8 ms
+  Aceleración     : 1.84x más rápido con COPY
+
+=== SEGUNDA EJECUCIÓN (verificación de idempotencia) ===
+=== Resumen de carga (practica45 como usr_app_web) en 161.7 ms ===
+Tabla                    Antes  Insertados   Total  Rechazados pre-val
+----------------------------------------------------------------------
+proveedor                  220           0     220                   2
+transportista              220           0     220                   0
+anden                       20           0      20                   0
+categoria_material          10           0      10                   0
+material                   250           0     250                   0
+usuario                    240           0     240                   0
+programador_cita           120           0     120                   0
+operador_anden             120           0     120                   0
+cita                       600           0     600                   0
+cita_material             1200           0    1200                   0
+recepcion                  420           0     420                   0
+recepcion_material         840           0     840                   0
+
+Registros rechazados en pre-validación (limpiados antes de cargar):
+  - RFC='RFC_CORTO', correo='malcorreo' -> Violación de dom_rfc_mx y dom_correo
+  - RFC='AAA010101AA1', correo='sin-arroba.mx' -> Violación de dom_correo

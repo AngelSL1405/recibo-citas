@@ -1,0 +1,132 @@
+=== 1a. INSERT ... SELECT (duplicar programación de una cita a nueva fecha) ===
+BEGIN
+ id_cita | id_anden | fecha_programada |   estado   
+---------+----------+------------------+------------
+    1204 |        1 | 2027-02-01       | PROGRAMADA
+(1 row)
+
+INSERT 0 1
+=== 1b. INSERT ... ON CONFLICT DO UPDATE (UPSERT de proveedor por RFC) ===
+ id_proveedor |     rfc      |             nombre             |               correo               
+--------------+--------------+--------------------------------+------------------------------------
+          445 | BBB010101A1D | Distribuidora Actualizada S.A. | nuevo.contacto@proveedor001.com.mx
+(1 row)
+
+INSERT 0 1
+=== 2a. UPDATE ... FROM (desactivar proveedores sin citas completadas recientes) ===
+ id_cita |  estado  | prioridad 
+---------+----------+-----------
+     491 | EN_ANDEN | ALTA
+     492 | EN_ANDEN | ALTA
+     493 | EN_ANDEN | ALTA
+     494 | EN_ANDEN | ALTA
+     495 | EN_ANDEN | ALTA
+     496 | EN_ANDEN | ALTA
+     497 | EN_ANDEN | ALTA
+     498 | EN_ANDEN | ALTA
+     499 | EN_ANDEN | ALTA
+     501 | EN_ANDEN | ALTA
+     502 | EN_ANDEN | ALTA
+     503 | EN_ANDEN | ALTA
+     504 | EN_ANDEN | ALTA
+     505 | EN_ANDEN | ALTA
+     506 | EN_ANDEN | ALTA
+     507 | EN_ANDEN | ALTA
+     508 | EN_ANDEN | ALTA
+     509 | EN_ANDEN | ALTA
+     510 | EN_ANDEN | ALTA
+     511 | EN_ANDEN | ALTA
+     512 | EN_ANDEN | ALTA
+     513 | EN_ANDEN | ALTA
+     514 | EN_ANDEN | ALTA
+     516 | EN_ANDEN | ALTA
+     517 | EN_ANDEN | ALTA
+     518 | EN_ANDEN | ALTA
+     519 | EN_ANDEN | ALTA
+     520 | EN_ANDEN | ALTA
+     521 | EN_ANDEN | ALTA
+     522 | EN_ANDEN | ALTA
+     523 | EN_ANDEN | ALTA
+     524 | EN_ANDEN | ALTA
+     525 | EN_ANDEN | ALTA
+     526 | EN_ANDEN | ALTA
+     527 | EN_ANDEN | ALTA
+     528 | EN_ANDEN | ALTA
+     529 | EN_ANDEN | ALTA
+     531 | EN_ANDEN | ALTA
+     532 | EN_ANDEN | ALTA
+     533 | EN_ANDEN | ALTA
+     534 | EN_ANDEN | ALTA
+     535 | EN_ANDEN | ALTA
+     536 | EN_ANDEN | ALTA
+     537 | EN_ANDEN | ALTA
+     538 | EN_ANDEN | ALTA
+     539 | EN_ANDEN | ALTA
+     540 | EN_ANDEN | ALTA
+     541 | EN_ANDEN | ALTA
+     542 | EN_ANDEN | ALTA
+     543 | EN_ANDEN | ALTA
+     544 | EN_ANDEN | ALTA
+     546 | EN_ANDEN | ALTA
+     547 | EN_ANDEN | ALTA
+     548 | EN_ANDEN | ALTA
+     549 | EN_ANDEN | ALTA
+     550 | EN_ANDEN | ALTA
+(56 rows)
+
+UPDATE 56
+=== 2b. UPDATE con CASE (clasificar prioridad según estado y fecha) ===
+UPDATE 601
+ prioridad | count 
+-----------+-------
+ ALTA      |    70
+ BAJA      |    50
+ NORMAL    |   421
+ URGENTE   |    60
+(4 rows)
+
+=== 3a. Borrado lógico vs 3b. DELETE con subconsulta ===
+UPDATE 50
+ citas_marcadas_eliminadas 
+---------------------------
+                        50
+(1 row)
+
+DELETE 5
+ citas_restantes_tras_delete 
+-----------------------------
+                         596
+(1 row)
+
+ROLLBACK
+=== 4. Transacción multi-tabla con SAVEPOINT, ROLLBACK TO SAVEPOINT y COMMIT ===
+BEGIN
+INSERT 0 1
+INSERT 0 1
+SAVEPOINT
+INSERT 0 1
+ROLLBACK
+INSERT 0 1
+ id_cita | id_material | cantidad_programada 
+---------+-------------+---------------------
+    1205 |           1 |               50.00
+    1205 |           3 |               25.00
+(2 rows)
+
+ROLLBACK
+=== 5. Transacción que falla a la mitad y deja la base intacta ===
+ citas_antes_fallo 
+-------------------
+               600
+(1 row)
+
+BEGIN
+INSERT 0 1
+ROLLBACK
+ citas_despues_fallo 
+---------------------
+                 600
+(1 row)
+
+
+ERROR:  value for domain dom_cantidad_pos violates check constraint "dom_cantidad_pos_check"
