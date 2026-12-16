@@ -1,0 +1,301 @@
+=== [2/4] Applying numbered migrations (including 3FN/BCNF lossless check) ===
+>>> Running 001-esquema.sql
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+>>> Running 002-dominios.sql
+BEGIN
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+psql:/work/migraciones/002-dominios.sql:61: NOTICE:  constraint "ck_anden_codigo_fmt" of relation "anden" does not exist, skipping
+ALTER TABLE
+psql:/work/migraciones/002-dominios.sql:67: NOTICE:  constraint "ck_material_sku_fmt" of relation "material" does not exist, skipping
+ALTER TABLE
+psql:/work/migraciones/002-dominios.sql:79: NOTICE:  constraint "ck_cita_prioridad" of relation "cita" does not exist, skipping
+psql:/work/migraciones/002-dominios.sql:79: NOTICE:  constraint "ck_cita_fecha_rango" of relation "cita" does not exist, skipping
+ALTER TABLE
+ALTER TABLE
+psql:/work/migraciones/002-dominios.sql:93: NOTICE:  constraint "ck_rec_mat_total_pos" of relation "recepcion_material" does not exist, skipping
+ALTER TABLE
+COMMIT
+>>> Running 003-datos-iniciales.sql
+BEGIN
+INSERT 0 10
+INSERT 0 8
+INSERT 0 6
+INSERT 0 6
+INSERT 0 10
+INSERT 0 7
+INSERT 0 3
+INSERT 0 4
+INSERT 0 14
+INSERT 0 17
+INSERT 0 8
+INSERT 0 11
+COMMIT
+>>> Running 004-normalizacion-hoja-plana.sql
+BEGIN
+psql:/work/migraciones/004-normalizacion-hoja-plana.sql:8: NOTICE:  table "norm_cita_material" does not exist, skipping
+psql:/work/migraciones/004-normalizacion-hoja-plana.sql:8: NOTICE:  table "norm_cita" does not exist, skipping
+psql:/work/migraciones/004-normalizacion-hoja-plana.sql:8: NOTICE:  table "norm_material" does not exist, skipping
+psql:/work/migraciones/004-normalizacion-hoja-plana.sql:8: NOTICE:  table "norm_categoria" does not exist, skipping
+psql:/work/migraciones/004-normalizacion-hoja-plana.sql:8: NOTICE:  table "norm_anden" does not exist, skipping
+psql:/work/migraciones/004-normalizacion-hoja-plana.sql:8: NOTICE:  table "norm_proveedor" does not exist, skipping
+psql:/work/migraciones/004-normalizacion-hoja-plana.sql:8: NOTICE:  table "hoja_plana_citas" does not exist, skipping
+DROP TABLE
+SELECT 17
+CREATE TABLE
+INSERT 0 9
+CREATE TABLE
+INSERT 0 5
+CREATE TABLE
+INSERT 0 6
+CREATE TABLE
+INSERT 0 10
+CREATE TABLE
+INSERT 0 14
+CREATE TABLE
+INSERT 0 17
+COMMIT
+ faltantes_al_reunir | tuplas_espurias 
+---------------------+-----------------
+                   0 |               0
+(1 row)
+
+
+=== [3/4] Running all 13 Relational Algebra SQL queries ===
+
+------------------------------------------------------------
+FILE: 01-seleccion.sql
+-- Pregunta: ¿Qué citas están en estado COMPLETADA?
+-- Algebra:  σ estado = 'COMPLETADA' (cita)
+ id_cita | id_proveedor | fecha_programada |   estado   
+---------+--------------+------------------+------------
+       1 |            1 | 2026-11-01       | COMPLETADA
+       2 |            1 | 2026-11-02       | COMPLETADA
+       3 |            2 | 2026-11-03       | COMPLETADA
+       4 |            3 | 2026-11-04       | COMPLETADA
+       5 |            4 | 2026-11-05       | COMPLETADA
+       6 |            5 | 2026-11-06       | COMPLETADA
+      11 |           10 | 2026-11-11       | COMPLETADA
+      12 |            1 | 2026-11-12       | COMPLETADA
+(8 rows)
+
+
+------------------------------------------------------------
+FILE: 02-proyeccion.sql
+-- Pregunta: ¿Qué códigos de andén y estatus de disponibilidad existen?
+-- Algebra:  π codigo, activo (anden)
+ codigo | activo 
+--------+--------
+ AND-01 | t
+ AND-02 | t
+ AND-03 | t
+ AND-04 | t
+ AND-05 | t
+ AND-06 | f
+(6 rows)
+
+
+------------------------------------------------------------
+FILE: 03-seleccion-proyeccion.sql
+-- Pregunta: ¿Qué materiales se miden en PZA (solo SKU y descripción)?
+-- Algebra:  π sku, descripcion (σ unidad_medida = 'PZA' (material))
+   sku   |         descripcion         
+---------+-----------------------------
+ ACE-001 | Perfil PTR 2x2 cal 14
+ ELE-001 | Sensor inductivo 24V
+ EMP-002 | Rollo playo industrial 18in
+ EMP-003 | Tarima madera estandar
+ SEG-001 | Guante anticorte nivel 5
+ SEG-002 | Casco dielectrico clase E
+(6 rows)
+
+
+------------------------------------------------------------
+FILE: 04-union.sql
+-- Pregunta: ¿Qué usuarios son programadores de turno MATUTINO o tienen permiso de operador con montacargas?
+-- Algebra:  π id_usuario (σ turno = 'MATUTINO' (programador_cita)) ∪ π id_usuario (σ cert_montacargas = true (operador_anden))
+ id_usuario 
+------------
+          1
+          3
+          4
+          5
+          7
+(5 rows)
+
+
+------------------------------------------------------------
+FILE: 05-interseccion.sql
+-- Pregunta: ¿Qué proveedores tienen citas COMPLETADA y además citas con prioridad ALTA?
+-- Algebra:  π id_proveedor (σ estado = 'COMPLETADA' (cita)) ∩ π id_proveedor (σ prioridad = 'ALTA' (cita))
+ id_proveedor 
+--------------
+            1
+            2
+(2 rows)
+
+
+------------------------------------------------------------
+FILE: 06-diferencia.sql
+-- Pregunta: ¿Qué proveedores activos no tienen ninguna cita CANCELADA?
+-- Algebra:  π id_proveedor (σ activo = true (proveedor)) − π id_proveedor (σ estado = 'CANCELADA' (cita))
+ id_proveedor 
+--------------
+            1
+            2
+            3
+            4
+            5
+            6
+            7
+           10
+(8 rows)
+
+
+------------------------------------------------------------
+FILE: 07-producto-cartesiano.sql
+-- Pregunta: ¿Cuántas combinaciones posibles (andén activo × categoría) existen? (muestra por qué × sin predicado multiplica filas)
+-- Algebra:  π codigo (σ activo = true (anden)) × π nombre (categoria_material)
+ codigo |  categoria  
+--------+-------------
+ AND-01 | Acero
+ AND-01 | Electronica
+ AND-01 | Empaque
+ AND-01 | Lubricantes
+ AND-01 | Quimicos
+ AND-01 | Seguridad
+ AND-02 | Acero
+ AND-02 | Electronica
+ AND-02 | Empaque
+ AND-02 | Lubricantes
+ AND-02 | Quimicos
+ AND-02 | Seguridad
+(12 rows)
+
+
+------------------------------------------------------------
+FILE: 08-reunion-natural.sql
+-- Pregunta: ¿Qué materiales y cantidades están programados en cada cita?
+-- Algebra:  π id_cita, fecha_programada, sku, cantidad_programada (cita ⋈ cita_material ⋈ material)
+ id_cita | fecha_programada |   sku   | cantidad_programada 
+---------+------------------+---------+---------------------
+       1 | 2026-11-01       | EMP-001 |              100.00
+       1 | 2026-11-01       | EMP-002 |               50.00
+       2 | 2026-11-02       | EMP-003 |               40.00
+       3 | 2026-11-03       | ACE-001 |               80.00
+       3 | 2026-11-03       | ACE-002 |              200.00
+       4 | 2026-11-04       | QUI-001 |               60.00
+       5 | 2026-11-05       | ELE-001 |              150.00
+       6 | 2026-11-06       | LUB-001 |               90.00
+       7 | 2026-11-07       | ACE-001 |               30.00
+       8 | 2026-11-08       | EMP-001 |               75.00
+       9 | 2026-11-09       | ACE-002 |              120.00
+      10 | 2026-11-10       | SEG-001 |               45.00
+      11 | 2026-11-11       | SEG-002 |               60.00
+      12 | 2026-11-12       | EMP-001 |              110.00
+      12 | 2026-11-12       | EMP-003 |               35.00
+      13 | 2026-11-13       | QUI-001 |               40.00
+      14 | 2026-11-14       | LUB-001 |               70.00
+(17 rows)
+
+
+------------------------------------------------------------
+FILE: 09-reunion-theta.sql
+-- Pregunta: ¿Qué citas programadas fueron atendidas por operadores con montacargas y tuvieron algún rechazo > 0?
+-- Algebra:  π id_cita, sku, cantidad_rechazada (recepcion_material ⋈_(recepcion_material.id_cita = recepcion.id_cita ∧ cantidad_rechazada > 0) recepcion ⋈ material)
+ id_cita |   sku   | cantidad_rechazada | id_operador 
+---------+---------+--------------------+-------------
+       1 | EMP-001 |               5.00 |           4
+       3 | ACE-001 |               2.00 |           4
+       5 | ELE-001 |               5.00 |           5
+      12 | EMP-003 |               1.00 |           4
+(4 rows)
+
+
+------------------------------------------------------------
+FILE: 10-reunion-externa.sql
+-- Pregunta: ¿Qué citas existen junto con su operador de recepción si ya fueron descargadas (conservando citas sin recepción)?
+-- Algebra:  π id_cita, estado, id_operador (cita ⟕ recepcion)
+ id_cita |   estado   | id_operador |      hora_llegada      
+---------+------------+-------------+------------------------
+       1 | COMPLETADA |           4 | 2026-11-01 08:02:00+00
+       2 | COMPLETADA |           5 | 2026-11-02 09:05:00+00
+       3 | COMPLETADA |           4 | 2026-11-03 10:00:00+00
+       4 | COMPLETADA |           6 | 2026-11-04 08:04:00+00
+       5 | COMPLETADA |           5 | 2026-11-05 11:01:00+00
+       6 | COMPLETADA |           7 | 2026-11-06 08:03:00+00
+       7 | PROGRAMADA |             | 
+       8 | EN_ANDEN   |             | 
+       9 | PROGRAMADA |             | 
+      10 | CANCELADA  |             | 
+      11 | COMPLETADA |           6 | 2026-11-11 14:05:00+00
+      12 | COMPLETADA |           4 | 2026-11-12 08:00:00+00
+      13 | EN_ANDEN   |             | 
+      14 | PROGRAMADA |             | 
+(14 rows)
+
+
+------------------------------------------------------------
+FILE: 11-agregacion-sum.sql
+-- Pregunta: ¿Cuál es la cantidad total programada por material (SKU)?
+-- Algebra:  γ sku; SUM(cantidad_programada)→total_programado (cita_material ⋈ material)
+   sku   | total_programado 
+---------+------------------
+ ACE-002 |           320.00
+ EMP-001 |           285.00
+ LUB-001 |           160.00
+ ELE-001 |           150.00
+ ACE-001 |           110.00
+ QUI-001 |           100.00
+ EMP-003 |            75.00
+ SEG-002 |            60.00
+ EMP-002 |            50.00
+ SEG-001 |            45.00
+(10 rows)
+
+
+------------------------------------------------------------
+FILE: 12-agregacion-count.sql
+-- Pregunta: ¿Cuántas citas tiene cada estado operativo?
+-- Algebra:  γ estado; COUNT(id_cita)→total_citas (cita)
+   estado   | total_citas 
+------------+-------------
+ COMPLETADA |           8
+ PROGRAMADA |           3
+ EN_ANDEN   |           2
+ CANCELADA  |           1
+(4 rows)
+
+
+------------------------------------------------------------
+FILE: 13-division.sql
+-- Pregunta: ¿Qué proveedores han programado TODOS los materiales de la categoría 'Empaque'?
+-- Algebra:  π id_proveedor, id_material (cita ⋈ cita_material) ÷ π id_material (σ nombre = 'Empaque' (material ⋈ categoria_material))
+ id_proveedor |          nombre          
+--------------+--------------------------
+            1 | Empaques del Centro S.A.
+(1 row)
+
+
+=== [4/4] Regenerating RelaX group from live PostgreSQL database ===
+Grupo RelaX regenerado en: /work/relax/grupo.txt
+ALL PRACTICAS 6-8 CHECKS COMPLETED SUCCESSFULLY.
