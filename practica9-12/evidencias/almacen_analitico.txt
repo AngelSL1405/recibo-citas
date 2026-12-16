@@ -1,0 +1,47 @@
+﻿=== Q1: Ranking de alcald??as por consumo total (RANK OVER) ===
+      alcaldia       | consumo_total_m3 | ranking_cdmx 
+---------------------+------------------+--------------
+ CUAUHTEMOC          |      18401765.79 |            1
+ MIGUEL HIDALGO      |      14490397.15 |            2
+ BENITO JUAREZ       |      13780118.64 |            3
+ GUSTAVO A. MADERO   |      13480100.57 |            4
+ ALVARO OBREGON      |       9608545.20 |            5
+ AZCAPOTZALCO        |       8969567.32 |            6
+ IZTAPALAPA          |       8313477.95 |            7
+ COYOACAN            |       7687908.29 |            8
+ VENUSTIANO CARRANZA |       7169204.79 |            9
+ IZTACALCO           |       6260630.65 |           10
+(10 rows)
+
+=== Q2: Acumulado bimestral por alcald??a (SUM OVER PARTITION) ===
+    alcaldia    | bimestre | consumo_bimestre | acumulado_alcaldia 
+----------------+----------+------------------+--------------------
+ ALVARO OBREGON |        1 |       2927463.79 |         2927463.79
+ ALVARO OBREGON |        2 |       3382510.95 |         6309974.74
+ ALVARO OBREGON |        3 |       3298570.46 |         9608545.20
+ AZCAPOTZALCO   |        1 |       2737378.47 |         2737378.47
+ AZCAPOTZALCO   |        2 |       3145963.98 |         5883342.45
+ AZCAPOTZALCO   |        3 |       3086224.87 |         8969567.32
+ BENITO JUAREZ  |        1 |       4416820.03 |         4416820.03
+ BENITO JUAREZ  |        2 |       4645272.84 |         9062092.87
+ BENITO JUAREZ  |        3 |       4718025.77 |        13780118.64
+ COYOACAN       |        1 |       2362166.70 |         2362166.70
+ COYOACAN       |        2 |       2679713.92 |         5041880.62
+ COYOACAN       |        3 |       2646027.67 |         7687908.29
+(12 rows)
+
+=== Q3: Desviaci??n de cada colonia respecto al promedio de su alcald??a (AVG OVER) ===
+        alcaldia        |               colonia               | total_colonia | prom_alcaldia 
+------------------------+-------------------------------------+---------------+---------------
+ CUAUHTEMOC             | JUAREZ                              |    1046448.30 |     311894.34
+ CUAUHTEMOC             | CENTRO IV                           |     855370.09 |     311894.34
+ MIGUEL HIDALGO         | LOMAS DE CHAPULTEPEC                |     838645.61 |     166556.29
+ CUAUHTEMOC             | DOCTORES IV                         |     761460.58 |     311894.34
+ CUAUHTEMOC             | CUAUHTEMOC                          |     750166.45 |     311894.34
+ LA MAGDALENA CONTRERAS | SAN JERONIMO ACULCO - LIDICE (PBLO) |     715020.88 |      30273.28
+ BENITO JUAREZ          | NAPOLES                             |     710590.24 |     215314.35
+ CUAUHTEMOC             | CENTRO VIII                         |     699272.53 |     311894.34
+ MIGUEL HIDALGO         | GRANADA                             |     687067.58 |     166556.29
+ ALVARO OBREGON         | JARDINES DEL PEDREGAL               |     652454.59 |      49785.21
+(10 rows)
+

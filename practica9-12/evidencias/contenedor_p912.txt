@@ -1,0 +1,498 @@
+=== [2/5] Resetting database from scratch (Run #1) ===
+NOTICE:  database "recibo_citas_p912" does not exist, skipping
+DROP DATABASE
+CREATE DATABASE
+>>> Migration: 001-esquema.sql
+>>> Migration: 002-dominios.sql
+psql:/work/migraciones/002-dominios.sql:61: NOTICE:  constraint "ck_anden_codigo_fmt" of relation "anden" does not exist, skipping
+psql:/work/migraciones/002-dominios.sql:67: NOTICE:  constraint "ck_material_sku_fmt" of relation "material" does not exist, skipping
+psql:/work/migraciones/002-dominios.sql:79: NOTICE:  constraint "ck_cita_prioridad" of relation "cita" does not exist, skipping
+psql:/work/migraciones/002-dominios.sql:79: NOTICE:  constraint "ck_cita_fecha_rango" of relation "cita" does not exist, skipping
+psql:/work/migraciones/002-dominios.sql:93: NOTICE:  constraint "ck_rec_mat_total_pos" of relation "recepcion_material" does not exist, skipping
+>>> Migration: 003-datos-iniciales.sql
+>>> Migration: 004-vistas.sql
+>>> Migration: 005-disparadores.sql
+psql:/work/migraciones/005-disparadores.sql:43: NOTICE:  trigger "trg_cita_validar_proveedor_activo" for relation "cita" does not exist, skipping
+psql:/work/migraciones/005-disparadores.sql:69: NOTICE:  trigger "trg_cita_auditoria" for relation "cita" does not exist, skipping
+psql:/work/migraciones/005-disparadores.sql:98: NOTICE:  trigger "trg_cita_mantener_total_unidades" for relation "cita_material" does not exist, skipping
+>>> Migration: 006-procedimientos.sql
+       tabla        | count 
+--------------------+-------
+ proveedor          |    10
+ material           |    10
+ usuario            |     7
+ cita               |    14
+ cita_material      |    17
+ recepcion          |     8
+ recepcion_material |    11
+(7 rows)
+
+=== [2/5] Resetting database from scratch (Run #2) ===
+DROP DATABASE
+CREATE DATABASE
+>>> Migration: 001-esquema.sql
+>>> Migration: 002-dominios.sql
+psql:/work/migraciones/002-dominios.sql:61: NOTICE:  constraint "ck_anden_codigo_fmt" of relation "anden" does not exist, skipping
+psql:/work/migraciones/002-dominios.sql:67: NOTICE:  constraint "ck_material_sku_fmt" of relation "material" does not exist, skipping
+psql:/work/migraciones/002-dominios.sql:79: NOTICE:  constraint "ck_cita_prioridad" of relation "cita" does not exist, skipping
+psql:/work/migraciones/002-dominios.sql:79: NOTICE:  constraint "ck_cita_fecha_rango" of relation "cita" does not exist, skipping
+psql:/work/migraciones/002-dominios.sql:93: NOTICE:  constraint "ck_rec_mat_total_pos" of relation "recepcion_material" does not exist, skipping
+>>> Migration: 003-datos-iniciales.sql
+>>> Migration: 004-vistas.sql
+>>> Migration: 005-disparadores.sql
+psql:/work/migraciones/005-disparadores.sql:43: NOTICE:  trigger "trg_cita_validar_proveedor_activo" for relation "cita" does not exist, skipping
+psql:/work/migraciones/005-disparadores.sql:69: NOTICE:  trigger "trg_cita_auditoria" for relation "cita" does not exist, skipping
+psql:/work/migraciones/005-disparadores.sql:98: NOTICE:  trigger "trg_cita_mantener_total_unidades" for relation "cita_material" does not exist, skipping
+>>> Migration: 006-procedimientos.sql
+       tabla        | count 
+--------------------+-------
+ proveedor          |    10
+ material           |    10
+ usuario            |     7
+ cita               |    14
+ cita_material      |    17
+ recepcion          |     8
+ recepcion_material |    11
+(7 rows)
+
+
+=== [3/5] Running all 27 SQL queries (Parte 3) ===
+
+--- 01-proyeccion-distinct.sql ---
+-- Proyección con DISTINCT: ¿Qué combinaciones únicas de estado y prioridad tienen las citas?
+   estado   | prioridad 
+------------+-----------
+ PROGRAMADA | ALTA
+ PROGRAMADA | NORMAL
+ EN_ANDEN   | URGENTE
+ COMPLETADA | ALTA
+ COMPLETADA | NORMAL
+ COMPLETADA | URGENTE
+ CANCELADA  | BAJA
+(7 rows)
+
+
+--- 02-orden-multicolumna.sql ---
+-- Orden multicolumna: ¿Cuáles son las citas ordenadas por prioridad y fecha descendente?
+ id_cita | fecha_programada | prioridad |   estado   
+---------+------------------+-----------+------------
+      12 | 2026-11-12       | ALTA      | COMPLETADA
+       7 | 2026-11-07       | ALTA      | PROGRAMADA
+       3 | 2026-11-03       | ALTA      | COMPLETADA
+       1 | 2026-11-01       | ALTA      | COMPLETADA
+      10 | 2026-11-10       | BAJA      | CANCELADA
+      14 | 2026-11-14       | NORMAL    | PROGRAMADA
+      11 | 2026-11-11       | NORMAL    | COMPLETADA
+       9 | 2026-11-09       | NORMAL    | PROGRAMADA
+       6 | 2026-11-06       | NORMAL    | COMPLETADA
+       4 | 2026-11-04       | NORMAL    | COMPLETADA
+(10 rows)
+
+
+--- 03-condicion-like.sql ---
+-- Condición LIKE: ¿Qué materiales pertenecen a la familia de empaque según su SKU ('EMP-%')?
+ id_material |   sku   |         descripcion         
+-------------+---------+-----------------------------
+           1 | EMP-001 | Caja carton corrugado 40x40
+           2 | EMP-002 | Rollo playo industrial 18in
+           3 | EMP-003 | Tarima madera estandar
+(3 rows)
+
+
+--- 04-condicion-between-in.sql ---
+-- Condición BETWEEN e IN: ¿Qué citas entre 2026-11-01 y 2026-11-08 están PROGRAMADA o EN_ANDEN?
+ id_cita | fecha_programada |   estado   
+---------+------------------+------------
+       7 | 2026-11-07       | PROGRAMADA
+       8 | 2026-11-08       | EN_ANDEN
+(2 rows)
+
+
+--- 05-condicion-null.sql ---
+-- Manejo de NULL: ¿Qué operadores no tienen andén base asignado (IS NULL)?
+ id_usuario |     nombre     | id_anden_base 
+------------+----------------+---------------
+          7 | Marco Operador |              
+(1 row)
+
+
+--- 06-agregadas-nulos.sql ---
+-- Agregadas y NULL: ¿Cuántos operadores hay en total vs cuántos tienen andén base asignado?
+ total_operadores | con_anden_base | sin_anden_base 
+------------------+----------------+----------------
+                4 |              3 |              1
+(1 row)
+
+
+--- 07-agregadas-estadisticas.sql ---
+-- Agregadas SUM/AVG/MIN/MAX: ¿Cuál es el resumen de cantidades programadas en todas las citas?
+ partidas |  total  | promedio | minimo | maximo 
+----------+---------+----------+--------+--------
+       17 | 1355.00 |    79.71 |  30.00 | 200.00
+(1 row)
+
+
+--- 08-agrupacion-having-proveedor.sql ---
+-- GROUP BY + HAVING: ¿Qué proveedores tienen más de 1 cita registrada?
+          nombre          | total_citas 
+--------------------------+-------------
+ Empaques del Centro S.A. |           3
+ Lubricantes Bajio S.A.   |           2
+ Quimicos del Valle S.A.  |           2
+ Aceros Industriales MX   |           2
+(4 rows)
+
+
+--- 09-agrupacion-where-vs-having.sql ---
+-- WHERE vs HAVING: ¿Qué categorías superan 150 unidades programadas considerando solo citas COMPLETADA?
+ categoria | total_completado 
+-----------+------------------
+ Empaque   |           335.00
+ Acero     |           280.00
+(2 rows)
+
+
+--- 10-agrupacion-rechazos.sql ---
+-- GROUP BY + HAVING: ¿Qué materiales acumulan al menos 1 unidad rechazada en recepciones?
+   sku   | recibida | rechazada 
+---------+----------+-----------
+ EMP-001 |   205.00 |      5.00
+ ELE-001 |   145.00 |      5.00
+ ACE-001 |    78.00 |      2.00
+ EMP-003 |    74.00 |      1.00
+(4 rows)
+
+
+--- 11-reunion-interna.sql ---
+-- Reunión interna (INNER JOIN): ¿Qué citas tienen recepción física confirmada y qué operador las atendió?
+ id_cita | fecha_programada |    operador     
+---------+------------------+-----------------
+       1 | 2026-11-01       | Carlos Operador
+       2 | 2026-11-02       | Diego Operador
+       3 | 2026-11-03       | Carlos Operador
+       4 | 2026-11-04       | Elena Operadora
+       5 | 2026-11-05       | Diego Operador
+       6 | 2026-11-06       | Marco Operador
+      11 | 2026-11-11       | Elena Operadora
+      12 | 2026-11-12       | Carlos Operador
+(8 rows)
+
+
+--- 12-reunion-externa.sql ---
+-- Reunión externa (LEFT JOIN): ¿Qué citas aún no tienen recepción (conservando las que INNER JOIN perdería)?
+ id_cita |   estado   | id_operador 
+---------+------------+-------------
+       1 | COMPLETADA |           4
+       2 | COMPLETADA |           5
+       3 | COMPLETADA |           4
+       4 | COMPLETADA |           6
+       5 | COMPLETADA |           5
+       6 | COMPLETADA |           7
+       7 | PROGRAMADA |            
+       8 | EN_ANDEN   |            
+       9 | PROGRAMADA |            
+      10 | CANCELADA  |            
+      11 | COMPLETADA |           6
+      12 | COMPLETADA |           4
+      13 | EN_ANDEN   |            
+      14 | PROGRAMADA |            
+(14 rows)
+
+
+--- 13-autoreunion.sql ---
+-- Autoreunión (SELF JOIN): ¿Qué pares de citas distintas comparten el mismo andén y el mismo proveedor?
+ cita_a | cita_b | id_proveedor | id_anden 
+--------+--------+--------------+----------
+(0 rows)
+
+
+--- 14-reunion-multitabla.sql ---
+-- Reunión de 5 tablas: Detalle completo de citas (proveedor, andén, material, categoría y cantidad).
+ id_cita |         proveedor         | anden  |   sku   |  categoria  | cantidad_programada 
+---------+---------------------------+--------+---------+-------------+---------------------
+       1 | Empaques del Centro S.A.  | AND-01 | EMP-001 | Empaque     |              100.00
+       1 | Empaques del Centro S.A.  | AND-01 | EMP-002 | Empaque     |               50.00
+       2 | Empaques del Centro S.A.  | AND-02 | EMP-003 | Empaque     |               40.00
+       3 | Aceros Industriales MX    | AND-01 | ACE-001 | Acero       |               80.00
+       3 | Aceros Industriales MX    | AND-01 | ACE-002 | Acero       |              200.00
+       4 | Quimicos del Valle S.A.   | AND-03 | QUI-001 | Quimicos    |               60.00
+       5 | Componentes Electro Norte | AND-04 | ELE-001 | Electronica |              150.00
+       6 | Lubricantes Bajio S.A.    | AND-02 | LUB-001 | Lubricantes |               90.00
+       7 | Tornilleria Nacional      | AND-05 | ACE-001 | Acero       |               30.00
+       8 | Plasticos Tecnicos CDMX   | AND-01 | EMP-001 | Empaque     |               75.00
+       9 | Aceros Industriales MX    | AND-03 | ACE-002 | Acero       |              120.00
+      10 | Seguridad Industrial Pro  | AND-04 | SEG-001 | Seguridad   |               45.00
+(12 rows)
+
+
+--- 15-conjuntos-union.sql ---
+-- Conjuntos UNION: ¿Qué correos de contacto existen entre proveedores activos y usuarios internos?
+           correo           |  origen   
+----------------------------+-----------
+ citas@electronorte.mx      | PROVEEDOR
+ citas@limpsur.mx           | PROVEEDOR
+ contacto@plastec.mx        | PROVEEDOR
+ entregas@tornac.mx         | PROVEEDOR
+ envios@quimicosvalle.mx    | PROVEEDOR
+ logistica@acerosmx.com     | PROVEEDOR
+ pedidos@segpro.mx          | PROVEEDOR
+ recibo@lubbajio.mx         | PROVEEDOR
+ ventas@empaquescentro.mx   | PROVEEDOR
+ ana.prog@recibocitas.mx    | USUARIO
+ carlos.oper@recibocitas.mx | USUARIO
+ diego.oper@recibocitas.mx  | USUARIO
+(12 rows)
+
+
+--- 16-conjuntos-except.sql ---
+-- Conjuntos EXCEPT: ¿Qué materiales del catálogo no han sido recibidos todavía en ninguna recepción?
+ id_material |   sku   
+-------------+---------
+           9 | SEG-001
+(1 row)
+
+
+--- 17-subconsulta-where-escalar.sql ---
+-- Subconsulta escalar en WHERE: ¿Qué partidas programadas superan el promedio general?
+ id_cita | id_material | cantidad_programada 
+---------+-------------+---------------------
+       3 |           5 |              200.00
+       5 |           7 |              150.00
+       9 |           5 |              120.00
+      12 |           1 |              110.00
+       1 |           1 |              100.00
+       6 |           8 |               90.00
+       3 |           4 |               80.00
+(7 rows)
+
+
+--- 18-subconsulta-where-in.sql ---
+-- Subconsulta IN en WHERE: ¿Qué citas pertenecen a proveedores que tienen al menos una cita COMPLETADA?
+ id_cita | id_proveedor |   estado   
+---------+--------------+------------
+       1 |            1 | COMPLETADA
+       2 |            1 | COMPLETADA
+       3 |            2 | COMPLETADA
+       4 |            3 | COMPLETADA
+       5 |            4 | COMPLETADA
+       6 |            5 | COMPLETADA
+       9 |            2 | PROGRAMADA
+      11 |           10 | COMPLETADA
+      12 |            1 | COMPLETADA
+      13 |            3 | EN_ANDEN
+      14 |            5 | PROGRAMADA
+(11 rows)
+
+
+--- 19-subconsulta-where-all.sql ---
+-- Subconsulta ALL en WHERE: ¿Qué partida tiene una cantidad programada mayor o igual a todas las demás?
+ id_cita | id_material | cantidad_programada 
+---------+-------------+---------------------
+       3 |           5 |              200.00
+(1 row)
+
+
+--- 20-subconsulta-from-resumen.sql ---
+-- Subconsulta en FROM: ¿Cuál es el promedio de unidades totales por cita?
+ promedio_unidades_por_cita | max_por_cita 
+----------------------------+--------------
+                      96.79 |       280.00
+(1 row)
+
+
+--- 21-subconsulta-from-top-anden.sql ---
+-- Subconsulta en FROM: ¿Qué andenes atienden más citas que el promedio de citas por andén?
+ codigo | num_citas 
+--------+-----------
+ AND-01 |         4
+ AND-02 |         3
+ AND-03 |         3
+(3 rows)
+
+
+--- 22-correlacionada-exists.sql ---
+-- Correlacionada EXISTS: ¿Qué proveedores tienen al menos una recepción con rechazo > 0?
+ id_proveedor |          nombre           
+--------------+---------------------------
+            1 | Empaques del Centro S.A.
+            2 | Aceros Industriales MX
+            4 | Componentes Electro Norte
+(3 rows)
+
+
+--- 23-correlacionada-not-exists.sql ---
+-- Correlacionada NOT EXISTS: ¿Qué andenes activos no tienen citas CANCELADA?
+ id_anden | codigo 
+----------+--------
+        1 | AND-01
+        2 | AND-02
+        3 | AND-03
+        5 | AND-05
+(4 rows)
+
+
+--- 24-correlacionada-todos.sql ---
+-- Correlacionada ∀ (todos): ¿Qué proveedores han programado TODOS los materiales de la categoría 'Empaque'?
+ id_proveedor |          nombre          
+--------------+--------------------------
+            1 | Empaques del Centro S.A.
+(1 row)
+
+
+--- 25-analitica-cte.sql ---
+-- Analítica CTE (WITH): Porcentaje de cumplimiento (recibido / programado) por cita completada.
+ id_cita |  prog  |  rec   | pct_cumplimiento 
+---------+--------+--------+------------------
+       1 | 150.00 | 145.00 |            96.67
+       2 |  40.00 |  40.00 |           100.00
+       3 | 280.00 | 278.00 |            99.29
+       4 |  60.00 |  60.00 |           100.00
+       5 | 150.00 | 145.00 |            96.67
+       6 |  90.00 |  90.00 |           100.00
+      11 |  60.00 |  60.00 |           100.00
+      12 | 145.00 | 144.00 |            99.31
+(8 rows)
+
+
+--- 26-analitica-ventana-rank.sql ---
+-- Función de ventana DENSE_RANK: Ranking de materiales más programados dentro de cada categoría.
+  categoria  |   sku   | total_prog | pos_en_categoria 
+-------------+---------+------------+------------------
+ Acero       | ACE-002 |     320.00 |                1
+ Acero       | ACE-001 |     110.00 |                2
+ Electronica | ELE-001 |     150.00 |                1
+ Empaque     | EMP-001 |     285.00 |                1
+ Empaque     | EMP-003 |      75.00 |                2
+ Empaque     | EMP-002 |      50.00 |                3
+ Lubricantes | LUB-001 |     160.00 |                1
+ Quimicos    | QUI-001 |     100.00 |                1
+ Seguridad   | SEG-002 |      60.00 |                1
+ Seguridad   | SEG-001 |      45.00 |                2
+(10 rows)
+
+
+--- 27-analitica-ventana-acumulado.sql ---
+-- Función de ventana SUM() OVER: Acumulado cronológico de unidades programadas por fecha.
+ fecha_programada | unidades_dia | acumulado 
+------------------+--------------+-----------
+ 2026-11-01       |       150.00 |    150.00
+ 2026-11-02       |        40.00 |    190.00
+ 2026-11-03       |       280.00 |    470.00
+ 2026-11-04       |        60.00 |    530.00
+ 2026-11-05       |       150.00 |    680.00
+ 2026-11-06       |        90.00 |    770.00
+ 2026-11-07       |        30.00 |    800.00
+ 2026-11-08       |        75.00 |    875.00
+ 2026-11-09       |       120.00 |    995.00
+ 2026-11-10       |        45.00 |   1040.00
+ 2026-11-11       |        60.00 |   1100.00
+ 2026-11-12       |       145.00 |   1245.00
+ 2026-11-13       |        40.00 |   1285.00
+ 2026-11-14       |        70.00 |   1355.00
+(14 rows)
+
+
+=== [4/5] Running batch archive (Ej 2.4) & 100k index benchmark (Ej 3.3) ===
+BEGIN
+CREATE TABLE
+=== Conteos ANTES del archivado ===
+ citas_activas | canceladas | historico 
+---------------+------------+-----------
+            14 |          1 |         0
+(1 row)
+
+INSERT 0 1
+UPDATE 1
+DELETE 1
+=== Conteos DESPUÉS del archivado (suma exacta, 0 pérdidas ni duplicados) ===
+ citas_activas | historico | suma_total 
+---------------+-----------+------------
+            13 |         1 |         14
+(1 row)
+
+ROLLBACK
+psql:/work/pruebas/02-rendimiento-100k.sql:4: NOTICE:  table "log_eventos_cita" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+INSERT 0 100000
+ANALYZE
+=== 1. EXPLAIN ANALYZE ANTES DEL ÍNDICE (esperado: Seq Scan) ===
+                                                  QUERY PLAN                                                   
+---------------------------------------------------------------------------------------------------------------
+ Seq Scan on log_eventos_cita  (cost=0.00..2334.00 rows=35 width=23) (actual time=4.807..4.807 rows=0 loops=1)
+   Filter: (((estado_evento)::text = 'CANCELADA'::text) AND (fecha_evento = '2026-06-15'::date))
+   Rows Removed by Filter: 100000
+ Planning Time: 0.248 ms
+ Execution Time: 4.816 ms
+(5 rows)
+
+=== 2. Creando índice compuesto + ANALYZE ===
+CREATE INDEX
+ANALYZE
+=== 3. EXPLAIN ANALYZE DESPUÉS DEL ÍNDICE (esperado: Bitmap Index Scan / Index Scan) ===
+                                                              QUERY PLAN                                                              
+--------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on log_eventos_cita  (cost=4.64..120.56 rows=34 width=23) (actual time=0.026..0.026 rows=0 loops=1)
+   Recheck Cond: (((estado_evento)::text = 'CANCELADA'::text) AND (fecha_evento = '2026-06-15'::date))
+   ->  Bitmap Index Scan on idx_log_eventos_estado_fecha  (cost=0.00..4.63 rows=34 width=0) (actual time=0.025..0.025 rows=0 loops=1)
+         Index Cond: (((estado_evento)::text = 'CANCELADA'::text) AND (fecha_evento = '2026-06-15'::date))
+ Planning Time: 0.221 ms
+ Execution Time: 0.063 ms
+(6 rows)
+
+=== 4. Consulta que NO aprovecha el índice (comodín inicial + función) ===
+                                                       QUERY PLAN                                                        
+-------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=2344.00..2344.01 rows=1 width=8) (actual time=17.339..17.340 rows=1 loops=1)
+   ->  Seq Scan on log_eventos_cita  (cost=0.00..2334.00 rows=4000 width=0) (actual time=0.179..17.322 rows=280 loops=1)
+         Filter: (lower((codigo_evento)::text) ~~ '%999%'::text)
+         Rows Removed by Filter: 99720
+ Planning Time: 0.063 ms
+ Execution Time: 17.350 ms
+(6 rows)
+
+=== 5. Costo en espacio del índice vs tabla ===
+ tamano_tabla | tamano_indice 
+--------------+---------------
+ 6672 kB      | 704 kB
+(1 row)
+
+
+=== [5/5] Running automated tests for views, triggers, SPs & SECURITY DEFINER (Parte 4) ===
+=== TEST 1: Vista de reporte, vista actualizable y vista de seguridad ===
+ filas_vista_reporte 
+---------------------
+                  17
+(1 row)
+
+BEGIN
+UPDATE 1
+ codigo 
+--------
+ AND-88
+(1 row)
+
+ROLLBACK
+psql:/work/pruebas/04-pruebas-p12.sql:30: NOTICE:  OK: rol_consulta_p9 bloqueado en tabla proveedor (solo lee v_proveedores_publico).
+DO
+=== TEST 2: Disparador BEFORE (rechaza proveedor inactivo id=8, permite activo id=1) ===
+psql:/work/pruebas/04-pruebas-p12.sql:42: NOTICE:  OK Trigger BEFORE rechazó proveedor inactivo: Regla de negocio violada: el proveedor 8 está inactivo y no puede recibir nuevas citas.
+DO
+=== TEST 3: Disparador AFTER auditoría + Disparador de dato derivado ===
+BEGIN
+CALL
+psql:/work/pruebas/04-pruebas-p12.sql:62: NOTICE:  OK Trigger derivado (75.00) y auditoría (1 registros) verificados.
+DO
+ROLLBACK
+=== TEST 4: SP rechazado deja la base intacta ===
+psql:/work/pruebas/04-pruebas-p12.sql:80: NOTICE:  OK SP rechazó andén inactivo: El andén 6 está inactivo o no existe.
+DO
+=== TEST 5: Ejercicio 4.4 SECURITY DEFINER (rol_app_p12 no puede UPDATE directo, sí CALL SP) ===
+BEGIN
+psql:/work/pruebas/04-pruebas-p12.sql:102: NOTICE:  OK: UPDATE directo denegado a rol_app_p12.
+psql:/work/pruebas/04-pruebas-p12.sql:102: NOTICE:  OK: CALL sp_cambiar_estado_cita(7, EN_ANDEN) ejecutado con SECURITY DEFINER.
+DO
+ROLLBACK
+=== TODAS LAS PRUEBAS DE VISTAS, TRIGGERS, SP Y SECURITY DEFINER PASARON ===
+
+ALL PRACTICAS 9-12 CHECKS PASSED SUCCESSFULLY.

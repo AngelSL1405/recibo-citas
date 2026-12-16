@@ -1,0 +1,2 @@
+-- WHERE vs HAVING: ¿Qué categorías superan 150 unidades programadas considerando solo citas COMPLETADA?
+SELECT cat.nombre AS categoria, SUM(cm.cantidad_programada) AS total_completado FROM cita c JOIN cita_material cm ON cm.id_cita = c.id_cita JOIN material m ON m.id_material = cm.id_material JOIN categoria_material cat ON cat.id_categoria = m.id_categoria WHERE c.estado = 'COMPLETADA' GROUP BY cat.nombre HAVING SUM(cm.cantidad_programada) > 150 ORDER BY total_completado DESC;

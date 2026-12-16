@@ -1,0 +1,52 @@
+name: Database CI (Practicas 9-12)
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, practica9-12]
+
+jobs:
+  verify-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: recibo_demo
+          POSTGRES_PASSWORD: demo_password_only
+          POSTGRES_DB: recibo_citas_p912
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Rebuild schema, run migrations, 27 queries, and trigger/SP tests
+        env:
+          PGHOST: localhost
+          PGPORT: 5432
+          PGUSER: recibo_demo
+          PGPASSWORD: demo_password_only
+          PGDATABASE: recibo_citas_p912
+        run: |
+          for m in practica9-12/migraciones/*.sql; do
+            echo "Running $m"
+            psql -v ON_ERROR_STOP=1 -f "$m"
+          done
+          for q in practica9-12/consultas/*.sql; do
+            psql -v ON_ERROR_STOP=1 -f "$q" >/dev/null
+          done
+          psql -v ON_ERROR_STOP=1 -f practica9-12/pruebas/04-pruebas-p12.sql
+
+      - name: Verify SQLite portability script
+        run: python3 practica9-12/pruebas/test_sqlite.py

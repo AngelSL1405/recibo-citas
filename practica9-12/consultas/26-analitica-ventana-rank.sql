@@ -1,0 +1,2 @@
+-- Función de ventana DENSE_RANK: Ranking de materiales más programados dentro de cada categoría.
+SELECT cat.nombre AS categoria, m.sku, SUM(cm.cantidad_programada) AS total_prog, DENSE_RANK() OVER (PARTITION BY cat.nombre ORDER BY SUM(cm.cantidad_programada) DESC) AS pos_en_categoria FROM cita_material cm JOIN material m ON m.id_material = cm.id_material JOIN categoria_material cat ON cat.id_categoria = m.id_categoria GROUP BY cat.nombre, m.sku ORDER BY cat.nombre, pos_en_categoria;

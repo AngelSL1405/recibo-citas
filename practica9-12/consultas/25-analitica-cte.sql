@@ -1,0 +1,2 @@
+-- Analítica CTE (WITH): Porcentaje de cumplimiento (recibido / programado) por cita completada.
+WITH resumen AS (SELECT cm.id_cita, SUM(cm.cantidad_programada) AS prog, SUM(rm.cantidad_recibida) AS rec FROM cita_material cm JOIN recepcion_material rm ON rm.id_cita = cm.id_cita AND rm.id_material = cm.id_material GROUP BY cm.id_cita) SELECT id_cita, prog, rec, ROUND(100.0 * rec / prog, 2) AS pct_cumplimiento FROM resumen ORDER BY id_cita;

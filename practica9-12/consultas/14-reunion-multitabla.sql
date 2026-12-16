@@ -1,0 +1,2 @@
+-- Reunión de 5 tablas: Detalle completo de citas (proveedor, andén, material, categoría y cantidad).
+SELECT c.id_cita, p.nombre AS proveedor, a.codigo AS anden, m.sku, cat.nombre AS categoria, cm.cantidad_programada FROM cita c JOIN proveedor p ON p.id_proveedor = c.id_proveedor JOIN anden a ON a.id_anden = c.id_anden JOIN cita_material cm ON cm.id_cita = c.id_cita JOIN material m ON m.id_material = cm.id_material JOIN categoria_material cat ON cat.id_categoria = m.id_categoria ORDER BY c.id_cita, m.sku LIMIT 12;
